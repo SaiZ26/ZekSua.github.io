@@ -62,6 +62,11 @@ index_generator:
   per_page: 10
   order_by: -date
 
+# 首页文案（home.ejs 读取）
+home:
+  motto: 遇事不决，可问春风
+  bio: 在这里写点真东西：Python 与数据分析踩过的坑、折腾网站的记录，还有没想好的那些。
+
 # Category & Tag
 default_category: uncategorized
 category_map:

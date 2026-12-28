@@ -15,7 +15,8 @@
 | `_config.yml` | 站点配置（标题、网址、部署分支） |
 | `_config.next.yml` | NexT 主题外观配置（配色、菜单、搜索、统计） |
 | `public/` | 生成的静态站点（自动生成，不用手改） |
-| `themes/next` | 主题（实际来自 `node_modules/hexo-theme-next`） |
+| `themes/next` | 主题实体（已从 node_modules 复制进来，可直接改模板） |
+| `themes/next/layout/home.ejs` | **Bento 首页**模板 |
 
 > 发布用的分支是仓库的 **`main`**（GitHub Pages 从 `main` 的根目录取文件）。
 
@@ -80,6 +81,24 @@ git add -A && git commit -m "新文章：xxx" && git push
 ```
 
 源码在仓库的 `src` 分支（`main` 只放生成后的网页，不要手改）。
+
+
+## 首页（Bento 版）
+
+首页不是 NexT 默认的文章列表，而是自定义的 Bento 布局：
+
+| 想改什么 | 改哪里 |
+| --- | --- |
+| 首页文案（箴言 / 自我介绍） | `_config.yml` 里的 `home: motto / bio` |
+| 首页版式、配色、卡片 | `themes/next/layout/home.ejs` 的 `<style>` |
+| 哪篇文章放「置顶」大卡 | 那篇文章 frontmatter 加 `sticky: true`（只能有一篇生效，取最新的一篇） |
+| 首页显示几篇近期文章 | `home.ejs` 顶部 `slice(0, 3)` 里的 3 |
+
+说明：
+- `themes/next/layout/index.ejs` 只有一行 `include('home')`，是入口。
+- NexT 原本的首页 `index.swig` 被移到了 `themes/next/_disabled/index.swig.default`，想还原默认首页就把它移回 `themes/next/layout/` 并删掉 `index.ejs`。
+- 首页搜索框读的是 `search.xml`（由 `hexo-generator-searchdb` 生成），输入即搜、`/` 键聚焦、Esc 关闭。
+- 文章内页仍是 NexT Gemini 皮肤，没有跟着换成 Bento——首页「卡片风 + 无侧栏」，内页「左侧栏 + 长文」，两者的取舍是刻意的：长文阅读靠 NexT 更稳。
 
 ## 网络（重要）
 
