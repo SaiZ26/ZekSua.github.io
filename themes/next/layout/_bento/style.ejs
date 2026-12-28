@@ -203,6 +203,28 @@
   .prose .highlight .emphasis{font-style:italic}
   .prose .highlight .strong{font-weight:700}
 
+  /* ---------- 代码块复制按钮 ---------- */
+  .codewrap{position:relative;margin:1.4em 0}
+  .codewrap > figure.highlight{margin:0}
+  .copybtn{
+    position:absolute;top:10px;right:10px;z-index:3;
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.04em;line-height:1;
+    color:var(--text-2);background:rgba(255,254,251,.94);
+    border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+    cursor:pointer;opacity:.8;transition:.25s var(--ease);
+    box-shadow:0 6px 18px -14px rgba(26,26,23,.6);
+  }
+  .copybtn:hover{opacity:1;color:var(--accent);border-color:var(--accent-line)}
+  .copybtn:focus-visible{outline:1px solid var(--accent);outline-offset:2px;opacity:1}
+  .copybtn svg{width:12px;height:12px;flex:none}
+  .copybtn.done{opacity:1;color:#fff;background:var(--accent);border-color:transparent}
+  .copybtn.fail{opacity:1;color:#fff;background:#9c4a3a;border-color:transparent}
+  @media (max-width:640px){
+    .copybtn{padding:5px 8px;font-size:11px;top:8px;right:8px}
+    .copybtn span{display:none}
+  }
+
   /* ---------- 内页：右侧栏 ---------- */
   .aside{position:sticky;top:24px;display:flex;flex-direction:column;gap:14px}
   .aside .tile{padding:18px 20px}

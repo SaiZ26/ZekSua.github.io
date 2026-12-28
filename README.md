@@ -101,6 +101,8 @@ git add -A && git commit -m "新文章：xxx" && git push
 改配色只要改它顶部的 CSS 变量（`--accent` 是主色）。
 
 说明：
+- 代码块自带「复制」按钮：样式在 `_bento/style.ejs` 的 `.copybtn`，逻辑在 `_bento/foot.ejs` 末尾；
+  复制取的是 `td.code` 的纯代码文本（不含左侧行号），失败会尝试 `execCommand` 兜底并提示「复制失败」。
 - `themes/next/layout/index.ejs` 只有一行 `include('home')`，是入口。
 - 内页要加新的排版样式，加在 `_bento/style.ejs` 的 `.prose` 那一段。
 - NexT 原本的首页 `index.swig` 被移到了 `themes/next/_disabled/index.swig.default`，想还原默认首页就把它移回 `themes/next/layout/` 并删掉 `index.ejs`。

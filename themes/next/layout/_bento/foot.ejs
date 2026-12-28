@@ -83,6 +83,89 @@
     if (!hits.contains(e.target) && e.target !== input) hits.classList.remove('on');
   });
 })();
+
+// ---- 代码块复制按钮 ----
+(function () {
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4H6.5A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>';
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 12.5 9 17l10-10"/></svg>';
+  var ICON_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+
+  function textOf(fig) {
+    var cell = fig.querySelector('td.code pre') || fig.querySelector('pre');
+    if (!cell) return '';
+    var lines = cell.querySelectorAll('.line');
+    var out;
+    if (lines.length) {
+      out = [];
+      for (var i = 0; i < lines.length; i++) out.push(lines[i].textContent);
+      out = out.join('\n');
+    } else {
+      out = cell.textContent;
+    }
+    return out.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        if (!legacyCopy(text)) throw new Error('copy failed');
+      });
+    }
+    return legacyCopy(text)
+      ? Promise.resolve()
+      : Promise.reject(new Error('copy failed'));
+  }
+
+  function flash(btn, cls, icon, label) {
+    btn.className = 'copybtn ' + cls;
+    btn.innerHTML = icon + '<span>' + label + '</span>';
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () {
+      btn.className = 'copybtn';
+      btn.innerHTML = ICON_COPY + '<span>复制</span>';
+    }, 1600);
+  }
+
+  var figs = document.querySelectorAll('.prose figure.highlight');
+  for (var i = 0; i < figs.length; i++) {
+    (function (fig) {
+      var wrap = document.createElement('div');
+      wrap.className = 'codewrap';
+      fig.parentNode.insertBefore(wrap, fig);
+      wrap.appendChild(fig);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copybtn';
+      btn.setAttribute('aria-label', '复制这段代码');
+      btn.innerHTML = ICON_COPY + '<span>复制</span>';
+      btn.addEventListener('click', function () {
+        var text = textOf(fig);
+        if (!text) { flash(btn, 'fail', ICON_BAD, '无内容'); return; }
+        copyText(text).then(function () {
+          flash(btn, 'done', ICON_OK, '已复制');
+        }).catch(function () {
+          flash(btn, 'fail', ICON_BAD, '复制失败');
+        });
+      });
+      wrap.appendChild(btn);
+    })(figs[i]);
+  }
+})();
 </script>
 </body>
 </html>
