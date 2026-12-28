@@ -1,0 +1,46 @@
+<%
+  var cur = page.category || null;
+  var heading = cur ? cur.name : '分类';
+  var list = page.posts ? page.posts.toArray() : [];
+-%>
+<%- include('_bento/head', { active: 'categories', pageTitle: heading + ' | ' + config.title, description: config.description }) %>
+
+  <div class="pagehead">
+    <div class="crumb">
+      <a href="<%- url_for('/') %>">首页</a><i>/</i>
+      <a href="<%- url_for('categories/') %>">分类</a>
+      <% if (cur) { %><i>/</i><span><%= cur.name %></span><% } %>
+    </div>
+    <h1><%= heading %></h1>
+    <% if (cur) { %><p class="dek"><%= list.length %> 篇日志归在这里</p><% } else { %><p class="dek">共 <%= site.categories.length %> 个分类</p><% } %>
+  </div>
+
+  <% if (!cur) { %>
+    <section class="tile">
+      <p class="label">全部分类</p>
+      <div class="cloudbig">
+        <% site.categories.sort('name').toArray().forEach(function (c) { %>
+        <a href="<%- url_for(c.path) %>"><%= c.name %><small><%= c.length %></small></a>
+        <% }); %>
+      </div>
+      <% if (!site.categories.length) { %><p class="empty">还没有分类。</p><% } %>
+    </section>
+  <% } else { %>
+    <div class="years">
+      <section class="tile year">
+        <ul>
+          <% list.forEach(function (p) { %>
+          <li>
+            <a href="<%- url_for(p.path) %>">
+              <time><%= date(p.date, 'YYYY-MM-DD') %></time>
+              <span class="t"><%= p.title %></span>
+            </a>
+          </li>
+          <% }); %>
+        </ul>
+        <% if (!list.length) { %><p class="empty">这个分类下还没有文章。</p><% } %>
+      </section>
+    </div>
+  <% } %>
+
+<%- include('_bento/foot') %>

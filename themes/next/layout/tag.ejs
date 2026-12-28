@@ -1,0 +1,47 @@
+<%
+  var cur = page.tag || null;
+  var heading = cur ? '#' + cur.name : '标签';
+  var list = page.posts ? page.posts.toArray() : [];
+-%>
+<%- include('_bento/head', { active: 'tags', pageTitle: heading + ' | ' + config.title, description: config.description }) %>
+
+  <div class="pagehead">
+    <div class="crumb">
+      <a href="<%- url_for('/') %>">首页</a><i>/</i>
+      <a href="<%- url_for('tags/') %>">标签</a>
+      <% if (cur) { %><i>/</i><span><%= cur.name %></span><% } %>
+    </div>
+    <h1><%= heading %></h1>
+    <% if (cur) { %><p class="dek"><%= list.length %> 篇日志用了这个标签</p><% } else { %><p class="dek">共 <%= site.tags.length %> 个标签</p><% } %>
+  </div>
+
+  <% if (!cur) { %>
+    <section class="tile">
+      <p class="label">全部标签</p>
+      <div class="cloudbig">
+        <% site.tags.sort('name').toArray().forEach(function (t) { %>
+        <a href="<%- url_for(t.path) %>"><%= t.name %><small><%= t.length %></small></a>
+        <% }); %>
+      </div>
+      <% if (!site.tags.length) { %><p class="empty">还没有标签，给文章加 <code>tags</code> 就会出现在这里。</p><% } %>
+    </section>
+  <% } else { %>
+    <div class="years">
+      <section class="tile year">
+        <ul>
+          <% list.forEach(function (p) { %>
+          <li>
+            <a href="<%- url_for(p.path) %>">
+              <time><%= date(p.date, 'YYYY-MM-DD') %></time>
+              <span class="t"><%= p.title %></span>
+              <% if (p.categories && p.categories.length) { %><span class="cat"><%= p.categories.first().name %></span><% } %>
+            </a>
+          </li>
+          <% }); %>
+        </ul>
+        <% if (!list.length) { %><p class="empty">这个标签下还没有文章。</p><% } %>
+      </section>
+    </div>
+  <% } %>
+
+<%- include('_bento/foot') %>

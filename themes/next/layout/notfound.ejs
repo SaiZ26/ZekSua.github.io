@@ -1,0 +1,18 @@
+<%- include('_bento/head', { active: '', pageTitle: '页面不存在 | ' + config.title, description: config.description }) %>
+
+  <div class="pagehead">
+    <div class="crumb"><a href="<%- url_for('/') %>">首页</a><i>/</i><span>404</span></div>
+    <h1>这页走丢了</h1>
+    <p class="dek">地址可能写错了，或者这篇文章已经被移走。你可以回到首页，或者去归档里找找。</p>
+  </div>
+
+  <div class="pager">
+    <a class="tile hov" href="<%- url_for('/') %>">
+      <span class="k">回到</span><span class="t">‹ 首页</span>
+    </a>
+    <a class="tile hov next" href="<%- url_for('archives/') %>">
+      <span class="k">或者</span><span class="t">全部文章 ›</span>
+    </a>
+  </div>
+
+<%- include('_bento/foot') %>

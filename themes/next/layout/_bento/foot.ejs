@@ -1,0 +1,88 @@
+  <footer>
+    <span>© <%= date(new Date(), 'YYYY') %> <%= config.author || 'ZekSua' %> · <em><%= (config.home && config.home.motto) || config.subtitle || '' %></em></span>
+    <span>Hexo · NexT · GitHub Pages</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var SEARCH_URL = '<%- url_for("search.xml") %>';
+  var btn = document.getElementById('searchBtn');
+  var panel = document.getElementById('searchPanel');
+  var input = document.getElementById('q');
+  var hits = document.getElementById('hits');
+  if (!input || !hits) return;
+
+  var docs = null, loading = false;
+
+  function load() {
+    if (docs || loading) return;
+    loading = true;
+    fetch(SEARCH_URL)
+      .then(function (r) { return r.text(); })
+      .then(function (xml) {
+        var d = new DOMParser().parseFromString(xml, 'text/xml');
+        docs = [].slice.call(d.querySelectorAll('entry')).map(function (e) {
+          return {
+            title: (e.querySelector('title') || {}).textContent || '',
+            url: (e.querySelector('url') || {}).textContent || '',
+            text: ((e.querySelector('content') || {}).textContent || '').replace(/\s+/g, ' ')
+          };
+        });
+      })
+      .catch(function () { docs = []; });
+  }
+
+  function render(list, q) {
+    if (!q) { hits.classList.remove('on'); hits.innerHTML = ''; return; }
+    if (!list.length) {
+      hits.innerHTML = '<div class="none">没有匹配「' + q + '」的文章</div>';
+      hits.classList.add('on');
+      return;
+    }
+    hits.innerHTML = list.slice(0, 6).map(function (d) {
+      var i = d.text.indexOf(q);
+      var snip = i > -1 ? '…' + d.text.slice(Math.max(0, i - 22), i + 52) + '…' : d.text.slice(0, 62) + '…';
+      return '<a href="' + d.url + '">' + d.title + '<small>' + snip + '</small></a>';
+    }).join('');
+    hits.classList.add('on');
+  }
+
+  if (btn && panel) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      panel.classList.toggle('on');
+      if (panel.classList.contains('on')) { load(); input.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.contains(e.target) && e.target !== btn) panel.classList.remove('on');
+    });
+  }
+
+  input.addEventListener('focus', load);
+  input.addEventListener('input', function () {
+    load();
+    var q = input.value.trim();
+    if (!q) { render([], ''); return; }
+    var lc = q.toLowerCase();
+    var list = (docs || []).filter(function (d) {
+      return d.title.toLowerCase().indexOf(lc) > -1 || d.text.toLowerCase().indexOf(lc) > -1;
+    });
+    render(list, q);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); load(); }
+    if (e.key === 'Escape') {
+      hits.classList.remove('on');
+      if (panel) panel.classList.remove('on');
+      input.blur();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!hits.contains(e.target) && e.target !== input) hits.classList.remove('on');
+  });
+})();
+</script>
+</body>
+</html>

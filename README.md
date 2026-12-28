@@ -17,6 +17,9 @@
 | `public/` | 生成的静态站点（自动生成，不用手改） |
 | `themes/next` | 主题实体（已从 node_modules 复制进来，可直接改模板） |
 | `themes/next/layout/home.ejs` | **Bento 首页**模板 |
+| `themes/next/layout/*.ejs` | 内页模板：`post` 文章、`page` 关于/普通页、`archive` 归档、`tag` 标签、`category` 分类、`notfound` 404 |
+| `themes/next/layout/_bento/` | 共享外壳与样式：`head`（顶栏+搜索面板）、`foot`（页脚+搜索脚本）、`style`（全站 CSS） |
+| `themes/next/_disabled/` | NexT 原始 swig 模板备份，想退回默认外观时用 |
 
 > 发布用的分支是仓库的 **`main`**（GitHub Pages 从 `main` 的根目录取文件）。
 
@@ -94,8 +97,12 @@ git add -A && git commit -m "新文章：xxx" && git push
 | 哪篇文章放「置顶」大卡 | 那篇文章 frontmatter 加 `sticky: true`（只能有一篇生效，取最新的一篇） |
 | 首页显示几篇近期文章 | `home.ejs` 顶部 `slice(0, 3)` 里的 3 |
 
+全站（首页 + 文章页 + 关于 + 归档 + 标签 + 分类 + 404）现在共用 `_bento/style.ejs` 这一套 CSS，
+改配色只要改它顶部的 CSS 变量（`--accent` 是主色）。
+
 说明：
 - `themes/next/layout/index.ejs` 只有一行 `include('home')`，是入口。
+- 内页要加新的排版样式，加在 `_bento/style.ejs` 的 `.prose` 那一段。
 - NexT 原本的首页 `index.swig` 被移到了 `themes/next/_disabled/index.swig.default`，想还原默认首页就把它移回 `themes/next/layout/` 并删掉 `index.ejs`。
 - 首页搜索框读的是 `search.xml`（由 `hexo-generator-searchdb` 生成），输入即搜、`/` 键聚焦、Esc 关闭。
 - 文章内页仍是 NexT Gemini 皮肤，没有跟着换成 Bento——首页「卡片风 + 无侧栏」，内页「左侧栏 + 长文」，两者的取舍是刻意的：长文阅读靠 NexT 更稳。

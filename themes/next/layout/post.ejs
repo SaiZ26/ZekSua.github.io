@@ -1,0 +1,76 @@
+<%
+  var mins = Math.max(1, Math.round(strip_html(page.content || '').length / 400));
+  var tocHtml = toc(page.content || '', { list_number: true, max_depth: 6 });
+  var cat = (page.categories && page.categories.length) ? page.categories.first() : null;
+  var tagArr = page.tags ? page.tags.toArray() : [];
+  function ts(x) { return (x && typeof x.valueOf === 'function') ? x.valueOf() : 0; }
+  var updatedDiff = page.updated && page.date && (ts(page.updated) - ts(page.date) > 60000);
+-%>
+<%- include('_bento/head', { active: '', pageTitle: page.title + ' | ' + config.title, description: strip_html(page.excerpt || page.content || '').replace(/\s+/g, ' ').slice(0, 120) }) %>
+
+  <div class="pagehead">
+    <div class="crumb">
+      <a href="<%- url_for('/') %>">首页</a><i>/</i>
+      <% if (cat) { %><a href="<%- url_for(cat.path) %>"><%= cat.name %></a><i>/</i><% } %>
+      <span>正文</span>
+    </div>
+    <h1><%= page.title %></h1>
+    <div class="metarow">
+      <span>发表于 <%= date(page.date, 'YYYY.MM.DD') %></span>
+      <% if (updatedDiff) { %><span class="dot"></span><span>更新于 <%= date(page.updated, 'YYYY.MM.DD') %></span><% } %>
+      <span class="dot"></span><span>约 <%= mins %> 分钟</span>
+      <% if (cat) { %><span class="dot"></span><a class="chip" href="<%- url_for(cat.path) %>"><%= cat.name %></a><% } %>
+      <% tagArr.forEach(function (t) { %><a class="chip" href="<%- url_for(t.path) %>">#<%= t.name %></a><% }); %>
+    </div>
+  </div>
+
+  <div class="article-grid">
+
+    <div>
+      <article class="tile paper">
+        <div class="prose" id="content"><%- page.content %></div>
+      </article>
+
+      <% if (page.prev || page.next) { %>
+      <nav class="pager">
+        <% if (page.prev) { %>
+        <a class="tile hov" href="<%- url_for(page.prev.path) %>">
+          <span class="k">上一篇</span>
+          <span class="t">‹ <%= page.prev.title %></span>
+        </a>
+        <% } %>
+        <% if (page.next) { %>
+        <a class="tile hov next" href="<%- url_for(page.next.path) %>">
+          <span class="k">下一篇</span>
+          <span class="t"><%= page.next.title %> ›</span>
+        </a>
+        <% } %>
+      </nav>
+      <% } %>
+    </div>
+
+    <aside class="aside">
+      <div class="tile toc<%- tocHtml ? '' : ' toc-empty' %>">
+        <p class="label">目录</p>
+        <%- tocHtml %>
+      </div>
+      <div class="tile">
+        <p class="label">信息</p>
+        <div class="side-meta">
+          <div><b>发表于</b><span><%= date(page.date, 'YYYY.MM.DD') %></span></div>
+          <% if (updatedDiff) { %><div><b>更新于</b><span><%= date(page.updated, 'YYYY.MM.DD') %></span></div><% } %>
+          <div><b>字数</b><span><%= strip_html(page.content || '').replace(/\s+/g, '').length %></span></div>
+          <div><b>耗时</b><span>约 <%= mins %> 分钟</span></div>
+          <% if (cat) { %><div><b>分类</b><span><a href="<%- url_for(cat.path) %>"><%= cat.name %></a></span></div><% } %>
+          <% if (tagArr.length) { %><div><b>标签</b><span><% tagArr.forEach(function (t, i) { %><% if (i) { %> · <% } %><a href="<%- url_for(t.path) %>"><%= t.name %></a><% }); %></span></div><% } %>
+        </div>
+      </div>
+      <a class="tile hov" href="<%- url_for('/') %>" style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--text-2)">
+        返回首页
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </aside>
+
+  </div>
+
+<%- include('_bento/foot') %>

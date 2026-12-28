@@ -1,0 +1,51 @@
+<%
+  /* 共享外壳：<head> + 顶栏。active: home|about|tags|categories|archives|post */
+  var _active = (typeof active !== 'undefined' && active) ? active : '';
+  var _noTop = (typeof noTopSearch !== 'undefined' && noTopSearch) ? true : false;
+  var __noTop = _noTop;
+  var _motto = (config.home && config.home.motto) || config.subtitle || '';
+  var _navs = [
+    { key: 'home',       label: '首页',   url: url_for('/') },
+    { key: 'about',      label: '关于',   url: url_for('about/') },
+    { key: 'tags',       label: '标签',   url: url_for('tags/') },
+    { key: 'categories', label: '分类',   url: url_for('categories/') },
+    { key: 'archives',   label: '归档',   url: url_for('archives/') }
+  ];
+%><!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= pageTitle || config.title %></title>
+<meta name="description" content="<%= description || config.description || '' %>">
+<link rel="icon" href="<%- url_for('images/favicon-32x32-next.png') %>">
+<link rel="apple-touch-icon" href="<%- url_for('images/apple-touch-icon-next.png') %>">
+<%- include('style') %>
+</head>
+<body>
+<div class="shell">
+
+  <header class="top">
+    <a class="brand" href="<%- url_for('/') %>">
+      <div><b><%= config.title %></b><br><span><%= _motto %></span></div>
+    </a>
+    <nav>
+      <% _navs.forEach(function (n) { %>
+      <a href="<%- n.url %>"<%- n.key === _active ? ' class="on"' : '' %>><%= n.label %></a>
+      <% }); %>
+    </nav>
+    <% if (!_noTop) { %>
+    <button class="topsearch" id="searchBtn" type="button" aria-label="搜索文章">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      搜索
+    </button>
+    <div class="searchpanel" id="searchPanel">
+      <div class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="输入关键词查找文章" autocomplete="off" aria-label="搜索文章">
+        <kbd>esc</kbd>
+        <div class="hits" id="hits" role="listbox" aria-live="polite"></div>
+      </div>
+    </div>
+    <% } %>
+  </header>

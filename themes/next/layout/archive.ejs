@@ -1,0 +1,56 @@
+<%
+  var posts = page.posts ? page.posts.toArray() : site.posts.toArray();
+  var total = page.posts ? page.posts.length : posts.length;
+  var groups = [], order = [];
+  posts.forEach(function (p) {
+    var y = date(p.date, 'YYYY');
+    if (order.indexOf(y) === -1) { order.push(y); groups.push({ year: y, items: [] }); }
+    groups[order.indexOf(y)].items.push(p);
+  });
+  var heading = '归档';
+  if (page.year && page.month) heading = page.year + ' 年 ' + Number(page.month) + ' 月';
+  else if (page.year) heading = page.year + ' 年';
+  var spanText = '';
+  if (groups.length) {
+    var ys = groups.map(function (g) { return g.year; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    spanText = ys.length > 1 ? ys[0] + ' — ' + ys[ys.length - 1] : ys[0];
+  }
+-%>
+<%- include('_bento/head', { active: 'archives', pageTitle: heading + ' | ' + config.title, description: config.description }) %>
+
+  <div class="pagehead">
+    <div class="crumb"><a href="<%- url_for('/') %>">首页</a><i>/</i><span><%= heading %></span></div>
+    <h1><%= heading %></h1>
+    <p class="dek"><%= total %> 篇日志<% if (spanText) { %> · <%= spanText %><% } %></p>
+  </div>
+
+  <div class="years">
+    <% groups.forEach(function (g) { %>
+    <section class="tile year rise">
+      <div class="yhead"><b><%= g.year %></b><span><%= g.items.length %> 篇</span></div>
+      <ul>
+        <% g.items.forEach(function (p) { %>
+        <li>
+          <a href="<%- url_for(p.path) %>">
+            <time><%= date(p.date, 'MM-DD') %></time>
+            <span class="t"><%= p.title %></span>
+            <% if (p.categories && p.categories.length) { %><span class="cat"><%= p.categories.first().name %></span><% } %>
+          </a>
+        </li>
+        <% }); %>
+      </ul>
+    </section>
+    <% }); %>
+    <% if (!groups.length) { %><p class="empty">还没有文章。</p><% } %>
+  </div>
+
+  <% if (page.total > 1) { %>
+  <nav class="pagination">
+    <% if (page.prev_link) { %><a href="<%- url_for(page.prev_link) %>">‹</a><% } %>
+    <span class="current"><%= page.current %></span>
+    <span style="border:0;background:none;color:var(--text-3)">/ <%= page.total %></span>
+    <% if (page.next_link) { %><a href="<%- url_for(page.next_link) %>">›</a><% } %>
+  </nav>
+  <% } %>
+
+<%- include('_bento/foot') %>
