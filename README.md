@@ -79,7 +79,31 @@ gh api repos/SaiZ26/ZekSua.github.io/pages/builds/latest --jq .status
 git add -A && git commit -m "新文章：xxx" && git push
 ```
 
-源码在仓库的 `src` 分支（`main`/`master` 只放生成后的网页，不要手改）。
+源码在仓库的 `src` 分支（`main` 只放生成后的网页，不要手改）。
+
+## 网络（重要）
+
+国内直连 `github.com` 常常超时（`Failed to connect to github.com port 443` / `Empty reply from server`）。
+这台机器上有一个本地代理在 `127.0.0.1:7897`，推到 GitHub 时套上它：
+
+```bash
+# 发布
+HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 npm run publish
+
+# 备份源码
+git -c http.proxy=http://127.0.0.1:7897 push
+```
+
+（`api.github.com` 一般能直连，所以 `gh` 命令通常不需要代理。）
+
+## 仓库分支约定
+
+| 分支 | 内容 |
+| --- | --- |
+| `main` | 生成好的网页，Pages 从这里发布。**不要手改**，由 `npm run publish` 自动覆盖 |
+| `src` | 本工程的源码（`source/`、`_config*.yml` 等），也就是你本地这份 |
+
+仓库默认分支已设为 `main`。
 
 ## 常见问题
 
