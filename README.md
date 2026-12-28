@@ -107,6 +107,18 @@ git add -A && git commit -m "新文章：xxx" && git push
 - 首页搜索框读的是 `search.xml`（由 `hexo-generator-searchdb` 生成），输入即搜、`/` 键聚焦、Esc 关闭。
 - 文章内页仍是 NexT Gemini 皮肤，没有跟着换成 Bento——首页「卡片风 + 无侧栏」，内页「左侧栏 + 长文」，两者的取舍是刻意的：长文阅读靠 NexT 更稳。
 
+## 静态资源
+
+主题里 NexT 原有的 `source/css`、`source/js`、`source/lib` 和装饰图已被删除——现在没有任何页面引用它们，
+部署产物从 53 个文件降到 20 个（只剩页面 + 头像 + 3 个站点图标）。
+
+代价：想退回 NexT 默认外观时，不能只把 `_disabled/` 里的 swig 模板挪回来，还要装回主题资源：
+
+```bash
+npm i hexo-theme-next@7.8.0
+cp -r node_modules/hexo-theme-next/source/{css,js,lib} themes/next/source/
+```
+
 ## 网络（重要）
 
 国内直连 `github.com` 常常超时（`Failed to connect to github.com port 443` / `Empty reply from server`）。
