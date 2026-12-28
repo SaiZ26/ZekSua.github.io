@@ -1,0 +1,77 @@
+# NexT 主题定制（覆盖 node_modules/hexo-theme-next/_config.yml 中的同名项）
+# 主题默认配置：node_modules/hexo-theme-next/_config.yml
+
+# 配色方案：Muse | Mist | Pisces | Gemini
+scheme: Gemini
+
+# 站点图标
+favicon:
+  small: /images/favicon-16x16-next.png
+  medium: /images/favicon-32x32-next.png
+  apple_touch_icon: /images/apple-touch-icon-next.png
+
+# 导航菜单
+menu:
+  home: / || home
+  about: /about/ || user
+  tags: /tags/ || tags
+  categories: /categories/ || th
+  archives: /archives/ || archive
+
+# 侧栏
+sidebar:
+  position: left
+  display: post
+  padding: 18
+  offset: 12
+
+# 头像与社交
+avatar:
+  url: /images/jl.jpg
+  rounded: true
+  rotated: false
+
+social:
+  GitHub: https://github.com/SaiZ26 || github
+social_icons:
+  enable: true
+  GitHub: github
+  E-Mail: envelope
+
+# 代码块
+codeblock:
+  highlight_theme: normal
+  copy_button:
+    enable: true
+    show_result: true
+    style: mac
+
+# 本地搜索（依赖 hexo-generator-searchdb，生成 search.xml）
+local_search:
+  enable: true
+  trigger: auto
+  top_n_per_article: 1
+  unescape: false
+
+# 访问统计（不蒜子）
+busuanzi_count:
+  enable: true
+  total_visitors: true
+  total_visitors_icon: user
+  total_views: true
+  total_views_icon: eye
+
+# 文章目录
+toc:
+  enable: true
+  number: true
+
+# 动画
+motion:
+  enable: true
+  async: false
+
+back2top:
+  enable: true
+  sidebar: false
+  scrollpercent: true
